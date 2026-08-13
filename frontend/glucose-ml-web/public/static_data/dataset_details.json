@@ -609,15 +609,15 @@
         },
         {
           "type": "T2D",
-          "count": 4
+          "count": 5
         },
         {
           "type": "PreD",
-          "count": 8
+          "count": 14
         },
         {
           "type": "ND",
-          "count": 45
+          "count": 38
         }
       ]
     },

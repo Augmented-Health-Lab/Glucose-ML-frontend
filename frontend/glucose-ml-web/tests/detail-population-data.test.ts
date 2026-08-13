@@ -43,6 +43,16 @@ const tableDetailRows = JSON.parse(
   )
 ) as TableDetailRow[];
 
+const datasetDetails = JSON.parse(
+  readFileSync(
+    new URL("../public/static_data/dataset_details.json", import.meta.url),
+    "utf8"
+  )
+) as Record<
+  string,
+  { participants?: { total: number; populationGroups?: PopulationGroup[] } }
+>;
+
 const timeInRangesByType = JSON.parse(
   readFileSync(
     new URL("../public/static_data/time_in_ranges_by_type.json", import.meta.url),
@@ -102,4 +112,28 @@ test("PhysioCGM participant population matches the T1D source cohort", () => {
   assert.equal(physioCgm.total, 10);
   assert.deepEqual(physioCgm.populationGroups, [{ type: "T1D", count: 10 }]);
   assert.deepEqual(physioCgmCard.populationGroups, [{ type: "T1D", count: 10 }]);
+});
+
+test("Hall 2018 population counts match the reported diabetes status", () => {
+  const hallTable = tableDetailRows.find((row) => row.name === "Hall 2018");
+  const hallDetails = datasetDetails.Hall_2018;
+
+  assert.ok(hallTable);
+  assert.ok(hallDetails);
+  assert.equal(hallTable.total, 57);
+  assert.equal(hallDetails.participants?.total, 57);
+  assert.deepEqual(
+    Object.fromEntries(
+      (hallTable.populationGroups ?? []).map(({ type, count }) => [type, count])
+    ),
+    { ND: 38, PreD: 14, T2D: 5 }
+  );
+  assert.deepEqual(
+    Object.fromEntries(
+      (hallDetails.participants?.populationGroups ?? [])
+        .filter(({ count }) => count && count > 0)
+        .map(({ type, count }) => [type, count])
+    ),
+    { ND: 38, PreD: 14, T2D: 5 }
+  );
 });
